@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import dayjs from "dayjs";
 import {
   Collapse,
   Input,
@@ -83,6 +84,27 @@ function filterDevices(items, text, selectedStatus) {
 const isDeviceDeactivated = (record) =>
   record?.simStatus === "DEACTIVATED" || record?.status === "DEACTIVATED";
 
+const INSTALL_DATE_SOURCES = [
+  { value: "installer", label: "Installer Created Date" },
+  { value: "updatedAt", label: "Device Updated Date" },
+];
+
+/**
+ * When both dates exist on a device, `source` picks which one wins;
+ * when only one exists, that one is used regardless of `source`.
+ */
+function getInstallationDateValue(record, source = "installer") {
+  const installerCreatedAt = record?.installer?.createdAt || null;
+  const updatedAt = record?.updatedAt || null;
+  if (source === "updatedAt") return updatedAt || installerCreatedAt;
+  return installerCreatedAt || updatedAt;
+}
+
+function formatInstallationDate(record, source = "installer") {
+  const raw = getInstallationDateValue(record, source);
+  return raw ? dayjs(raw).format("MM/DD/YYYY") : "-";
+}
+
 const Home = () => {
   const isDesktop = useIsDesktop();
   const [data, setData] = useState([]);
@@ -103,6 +125,7 @@ const Home = () => {
   const [searchInput, setSearchInput] = useState("");
   const [searchText, setSearchText] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
+  const [installDateSource, setInstallDateSource] = useState("installer");
   const [selectedSerials, setSelectedSerials] = useState([]);
   const [mobilePage, setMobilePage] = useState(1);
 
@@ -167,6 +190,16 @@ const Home = () => {
         sorter: (a, b) => (a.status || "").localeCompare(b.status || ""),
       },
       {
+        title: "Installation Date",
+        key: "installationDate",
+        width: 148,
+        className: "text-xs md:text-md",
+        render: (_, record) => formatInstallationDate(record, installDateSource),
+        sorter: (a, b) =>
+          new Date(getInstallationDateValue(a, installDateSource) || 0) -
+          new Date(getInstallationDateValue(b, installDateSource) || 0),
+      },
+      {
         title: "Action",
         key: "action",
         width: 118,
@@ -202,7 +235,7 @@ const Home = () => {
         },
       },
     ],
-    []
+    [installDateSource]
   );
 
   const uploadSuccessful = () => {
@@ -643,6 +676,10 @@ const Home = () => {
               { label: "IMEI", value: record.imei || "-" },
               { label: "ICCID", value: record.iccid || "-" },
               { label: "VIN", value: record.vin || "-" },
+              {
+                label: "Installation Date",
+                value: formatInstallationDate(record, installDateSource),
+              },
             ]}
             actions={
               <>
@@ -746,6 +783,18 @@ const Home = () => {
                               </Form.Item>
                             </Col>
                           ))}
+                          <Col xs={24} sm={12} md={8} lg={6}>
+                            <Form.Item label="Installation Date">
+                              <Input
+                                value={formatInstallationDate(
+                                  formData,
+                                  installDateSource
+                                )}
+                                style={{ marginBottom: 2 }}
+                                readOnly
+                              />
+                            </Form.Item>
+                          </Col>
                         </Row>
                       </Form>
 
@@ -851,6 +900,18 @@ const Home = () => {
                   {availableStatuses.map((status) => (
                     <Option key={status} value={status}>
                       {status}
+                    </Option>
+                  ))}
+                </Select>
+                <Select
+                  value={installDateSource}
+                  onChange={setInstallDateSource}
+                  className="w-full sm:w-auto sm:min-w-[14rem]"
+                  title="When a device has both dates, this picks which one shows as Installation Date"
+                >
+                  {INSTALL_DATE_SOURCES.map((option) => (
+                    <Option key={option.value} value={option.value}>
+                      Installation Date: {option.label}
                     </Option>
                   ))}
                 </Select>
