@@ -34,6 +34,7 @@ const MessageBroadcasting = lazy(() =>
 );
 const Announcement = lazy(() => import("./pages/Announcement.jsx"));
 const AppInfoManagement = lazy(() => import("./pages/AppInfoManagement.jsx"));
+const InstallerMap = lazy(() => import("./pages/InstallerMap.jsx"));
 
 const compareVersions = (a, b) => {
   if (!a || !b) return 0;
@@ -489,6 +490,16 @@ const App = () => {
                   isAuthenticated={isAuthenticated}
                   authenticationPath="/login"
                   outlet={<AppInfoManagement />}
+                />
+              }
+            />
+            <Route
+              path="/installer-map"
+              element={
+                <ProtectedRoute
+                  isAuthenticated={isAuthenticated}
+                  authenticationPath="/login"
+                  outlet={<InstallerMap />}
                 />
               }
             />

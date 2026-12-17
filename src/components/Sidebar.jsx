@@ -12,6 +12,7 @@ import {
   MessageSquare,
   Megaphone,
   Server,
+  MapPin,
 } from "lucide-react";
 
 const VERSION = import.meta.env.VITE_VERSION || "1.0.0";
@@ -59,6 +60,7 @@ const Sidebar = ({
     },
     { to: "/announcement", label: "Announcement", icon: Megaphone },
     { to: "/app-info", label: "App Info", icon: Server },
+    { to: "/installer-map", label: "Installer Map", icon: MapPin },
   ];
 
   const showLabels = isDesktop ? !collapsed : true;
